@@ -220,6 +220,14 @@ tiko-editor folder (`WINDIR_TIKO`, default `tiko-lang-win64/tiko-editor-main`, u
   `python310.dll` on the PATH) never answers. `TIKO_LLDB_MI_LOG=<file>` makes `tiko-lldb-mi`
   log the MI and DAP traffic for diagnosing it on real Windows.
 
+## Fix to upstream code (both platforms)
+
+`modParser.inc`: the source parser extracted every token with `mid( *this.text, ... )` on a
+zstring ptr, which measures the whole text (strlen) per token, so load time grew with the square
+of the file size and large files froze the editor (1.9 MB: 11 s, 19 MB: minutes). `ctxParser.TextRange()`
+copies only the token's bytes: 19 MB opens in 2.5 s, 95 MB in under 10 s. Not inside an `#ifdef`
+(a plain bug fix; keep it when merging upstream).
+
 ## File format compatibility
 
 * Unicode files (config, `.tiko`, sessions, `.lang`) are UTF‑16LE + BOM + CRLF (verified byte identical).

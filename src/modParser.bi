@@ -71,6 +71,7 @@ type ctxParser
     as DIMSCOPE         varScope
     
     declare function Parse( byval pDoc as clsDocument ptr ) as boolean
+    declare function TextRange() as string
     declare function ResetFunctionValues() as boolean
     declare function IsStandardDataType( byref sVarType as string ) as boolean
     declare function PeekChar( byval x as integer = 0 ) as integer

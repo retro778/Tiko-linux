@@ -524,6 +524,20 @@ end function
 
 
 '':::::
+' The text from this.s up to this.i. Same result as mid( *this.text, this.s + 1, this.i - this.s ),
+' but mid() on a zstring ptr first measures the whole text (strlen), once per token: opening a
+' 19 MB file took minutes. Copy only the bytes of the token.
+function ctxParser.TextRange() as string
+    dim as integer nLen = this.i - this.s
+    if (this.text = 0) orelse (this.s < 0) orelse (this.s >= this.n) orelse (nLen <= 0) then return ""
+    if this.s + nLen > this.n then nLen = this.n - this.s
+    dim as string sRange = space(nLen)
+    memcpy( strptr(sRange), cast(ubyte ptr, this.text) + this.s, nLen )
+    return sRange
+end function
+
+
+'':::::
 function ctxParser.PeekChar _
     ( _
         byval x as integer = 0 _
@@ -662,7 +676,7 @@ end function
 '':::::
 function ctxParser.GetLine() as boolean
     this.ReadToEOL()
-    this.fullLine = mid( *this.text, this.s + 1, this.i - this.s)
+    this.fullLine = this.TextRange()
     this.s = this.i
     return true
 end function
@@ -752,7 +766,7 @@ function ctxParser.GetToken() as boolean
                         exit while
                 end select
             wend
-            this.token = mid( *this.text, this.s + 1, this.i - this.s)
+            this.token = this.TextRange()
             this.ltoken = lcase(this.token)
             this.s = this.i
             
@@ -871,7 +885,7 @@ function ctxParser.GetToken() as boolean
             end if
         wend
 
-        this.token = mid( *this.text, this.s + 1, this.i - this.s)
+        this.token = this.TextRange()
         this.ltoken = lcase(this.token)
 
         ' Bypass REM statements and Line Continuation underscore character
