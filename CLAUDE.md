@@ -179,6 +179,7 @@ Releases are tags `v1.3.2-linux.N` with a tarball `tiko-<tag>-x86_64.tar.gz` (+ 
 (copy with `-z`/`xargs -0`: `settings/languages/español.lang`), never the per-user settings files.
 Windows releases are tags `v1.3.2-win.N` with `tiko-<tag>-x86_64.zip` (+ `.sha256`) of `tiko-windows/`: the
 upstream tiko-editor folder (bin, settings, toolchains, LICENSE, README.md) after `make win` and
-`make win-lexer`, with our tracked `src/`, `PORTING.md` and a `README-tiko-lang.md`; no `*_upstream_original.*`
-backups and no per-user settings files.
+`make win-lexer`, with our tracked `src/`, `PORTING.md`, and `win/README-tiko-lang.md` + `win/_compile.bat`
+(tracked; they replace upstream's `_compile.bat`); no `*_upstream_original.*` backups, no `screenshots/` and
+no per-user settings files.
 After publishing a release, update the release table (tag, file name, what is new) in `README.md`.

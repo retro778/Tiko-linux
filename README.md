@@ -17,13 +17,13 @@ Current releases (all on the [releases page](https://github.com/retro778/Tiko-li
 
 | Platform | Release | File |
 |---|---|---|
-| Linux (x86_64, GTK 3, glibc 2.38+) | [v1.3.2-linux.6](https://github.com/retro778/Tiko-linux/releases/tag/v1.3.2-linux.6) | `tiko-1.3.2-linux.6-x86_64.tar.gz` |
-| Windows (64-bit) | [v1.3.2-win.1](https://github.com/retro778/Tiko-linux/releases/tag/v1.3.2-win.1) | `tiko-1.3.2-win.1-x86_64.zip` |
+| Linux (x86_64, GTK 3, glibc 2.38+) | [v1.3.2-linux.7](https://github.com/retro778/Tiko-linux/releases/tag/v1.3.2-linux.7) | `tiko-1.3.2-linux.7-x86_64.tar.gz` |
+| Windows (64-bit) | [v1.3.2-win.2](https://github.com/retro778/Tiko-linux/releases/tag/v1.3.2-win.2) | `tiko-1.3.2-win.2-x86_64.zip` |
 
-Linux release 6 runs the language server and the lldb adapter on the process code shared with the
-Windows build (no change in behaviour) and adds `TIKO_LLDB_MI_LOG=<file>` to log what the lldb adapter
-exchanges with lldb. It includes everything from the earlier releases: the AI assistant, tiko language
-builds, `tiko.toml` packages, the menu entry and the `tiko-editor` command.
+Both releases fix a freeze when opening large files: a 19 MB text file used to hang the editor for
+minutes and now opens in a few seconds (a 95 MB file in under 10 on Linux). They include everything
+from the earlier releases: the AI assistant, tiko language builds and tiko-lsp, `tiko.toml` packages,
+and on Linux the menu entry and the `tiko-editor` command.
 
 **Linux:** extract, then `./tiko` in the `tiko-linux` folder. `./install.sh` adds a "Tiko Editor"
 menu entry and the `tiko-editor` command (`~/.local/bin`), both pointing at that folder (nothing
