@@ -81,6 +81,9 @@ export DISPLAY=:99   # then ./tiko, xdotool, import -window root / import -windo
 - Use anchored kill patterns (`pkill -f '^\./tiko'`); unanchored ones match the controlling shell (exit 144).
   Killing tiko leaves its "Tiko Debug Console" terminal open; close it separately.
 - Keys: Shift+F7 Environment Options, F5 build+run, F6 debug, F9 breakpoint, F12/Shift+F12 definition/back.
+- Finding a hang or slow spot: `gdb -p` cannot attach here (ptrace_scope=1). Start the editor under gdb
+  (`gdb -q -batch -ex run -ex 'bt 16' -ex continue -ex 'bt 16' --args ./tiko <file>`) and send the tiko
+  process `kill -INT` a few times; each interrupt prints a backtrace (function names survive without `-g`).
 
 ## Architecture
 
@@ -90,7 +93,8 @@ procedures (`frmX_WndProc`), AfxNova `CWindow`, custom GDI painting via `clsDoub
 only allowed as small `#ifdef __FB_LINUX__` blocks (feature hooks: `#ifdef TIKOLANG_SUPPORT` for the tiko
 language, `#ifdef AI_ASSISTANT` for the AI panel; all listed in PORTING.md); prefer fixing things in the
 platform layer instead. New features live in their own folders (`src/tikolang/`, `src/ai/`) and only hook
-into upstream files. Files are CRLF; edit
+into upstream files. Plain bug fixes to upstream code (e.g. `ctxParser.TextRange()` in `modParser.inc`,
+the large-file freeze) go in without an `#ifdef` and are listed in PORTING.md. Files are CRLF; edit
 them preserving CRLF (Python with `newline=''`). Platform macros (`EXE_EXTENSION`, `DLL_EXTENSION`,
 `TOOLCHAIN_FBC64`, `TOOLCHAIN_INCFOLDER`, `TIKOLANG_SUPPORT`, `AI_ASSISTANT`) are in `tiko.bas`.
 
@@ -164,7 +168,9 @@ methods named `Open/Close/Write` hide the file keywords inside the class; multi-
 be used in single-line `if`; an array field can't be `redim`med through an indexed element
 (`redim a(i).b(n)`); mixing boolean and integer comparisons in `andalso`/`orelse` warns (fix it). `ThreadCreate` gives a thread a 16 KB
 stack unless a size is passed (OpenSSL's TLS handshake overflowed it); pass C `long` arguments to
-varargs C functions such as `curl_easy_setopt` as `cast(clong, n)`, not `clng`.
+varargs C functions such as `curl_easy_setopt` as `cast(clong, n)`, not `clng`. `mid()`, `left()`, `len()`
+on a dereferenced `zstring ptr` measure the whole string first (strlen): in a loop over a large buffer that
+is quadratic; copy the bytes with `memcpy` instead.
 Some GLib functions are renamed in FB headers (`g_source_remove_`) or missing (declare them in
 `extern "C"`); Scintilla structs use C `long` = 64-bit positions on Linux (`modScintilla.bi` has
 Linux variants).
